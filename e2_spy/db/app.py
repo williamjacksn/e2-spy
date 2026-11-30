@@ -128,7 +128,7 @@ class AppDatabase(fort.SQLiteDatabase):
     def job_notes_update(self, job_number: str, notes: str) -> None:
         sql = """
             insert into job_notes (job_number, notes) values (:job_number, :notes)
-            on conflict (job_number) do update set notes = :notes 
+            on conflict (job_number) do update set notes = :notes
         """
         params = {"job_number": job_number, "notes": notes}
         self.u(sql, params)
