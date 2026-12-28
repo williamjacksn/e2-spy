@@ -563,11 +563,17 @@ def job_performance_xlsx() -> werkzeug.Response:
 def loading_summary() -> str:
     """Render the Loading Summary report"""
     e2db = get_e2_database(flask.g.db)
+    flask.g.departments = e2db.get_departments_list()
+    flask.g.work_centers = e2db.get_work_centers_list()
     flask.g.selected_departments = flask.request.values.getlist("department")
     if not flask.g.selected_departments:
         flask.g.selected_departments = ["Processing"]
-    flask.g.rows = e2db.get_loading_summary(flask.g.selected_departments)
-    flask.g.departments = e2db.get_departments_list()
+    flask.g.selected_work_centers = flask.request.values.getlist("work-center")
+    if not flask.g.selected_work_centers:
+        flask.g.selected_work_centers = flask.g.work_centers
+    flask.g.rows = e2db.get_loading_summary(
+        flask.g.selected_departments, flask.g.selected_work_centers
+    )
     return flask.render_template("loading-summary.html")
 
 

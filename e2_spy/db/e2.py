@@ -144,7 +144,19 @@ class E2Database:
         """
         return [row.get("followup_by_user_code") for row in self.q(sql)]
 
-    def get_loading_summary(self, departments: list[str]) -> list:
+    def get_work_centers_list(self) -> list[str]:
+        sql = """
+            select work_center
+            from work_center
+            where company_code = 'spmtech'
+            and len(work_center) > 0
+            order by work_center
+        """
+        return [row.get("work_center") for row in self.q(sql)]
+
+    def get_loading_summary(
+        self, departments: list[str], work_centers: list[str]
+    ) -> list:
         sql = """
             select
                 sd.department_name, sd.job_number, sd.work_center, sd.priority,
@@ -163,6 +175,7 @@ class E2Database:
                 from schedule_detail
                 where schedule_header_id = 50
                 and department_name in %s
+                and work_center in %s
                 and scheduled_start_date < %s
                 and step_status in ('current', 'pending')) sd
             left join schedule_detail ns
@@ -172,7 +185,7 @@ class E2Database:
             order by priority
         """
         today = dt.datetime.now(dt.UTC).astimezone().date()
-        params = (departments, today + dt.timedelta(days=1))
+        params = (departments, work_centers, today + dt.timedelta(days=1))
         return self.q(sql, params)
 
     def gl_accounts_list(self) -> list:

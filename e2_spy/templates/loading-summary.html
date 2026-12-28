@@ -31,12 +31,34 @@
                                 </div>
                                 {% endfor %}
                             </div>
-                            <button class="btn btn-outline-primary" type="submit">
-                                <i class="bi-funnel"></i>
-                                Filter
-                            </button>
                         </div>
                     </div>
+                </div>
+                <div class="col-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" data-bs-auto-close="outside"
+                                data-bs-toggle="dropdown" type="button">
+                            Work Centers
+                        </button>
+                        <div class="dropdown-menu p-2">
+                            <div class="mb-3">
+                                {% for wc in g.work_centers %}
+                                <div class="form-check">
+                                    <input class="form-check-input" id="check-{{ wc | lower }}" name="work-center"
+                                           type="checkbox" value="{{ wc }}"
+                                           {{ 'checked' if wc in g.selected_work_centers or g.all_work_centers }}>
+                                    <label class="form-check-label" for="check-{{ wc | lower }}">{{ wc }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-outline-success" type="submit">
+                        <i class="bi-arrow-clockwise"></i>
+                        Apply
+                    </button>
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-outline-success" formaction="{{ url_for('loading_summary_xlsx') }}"
