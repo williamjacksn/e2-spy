@@ -584,7 +584,10 @@ def loading_summary_xlsx() -> werkzeug.Response:
     selected_departments = flask.request.values.getlist("department")
     if not selected_departments:
         selected_departments = ["Processing"]
-    rows = e2db.get_loading_summary(selected_departments)
+    selected_work_centers = flask.request.values.getlist("work-center")
+    if not selected_work_centers:
+        selected_work_centers = e2db.get_work_centers_list()
+    rows = e2db.get_loading_summary(selected_departments, selected_work_centers)
     col_names = [
         "department_name",
         "job_number",
