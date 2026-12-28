@@ -101,9 +101,9 @@
                         <td>{{ row.part_description }}</td>
                         <td>{{ row.quantity_to_make|int }}</td>
                         <td>{{ row.quantity_open|int }}</td>
-                        <td>{{ row.start_date.date() }}</td>
-                        <td>{{ row.end_date.date() }}</td>
-                        <td>{{ row.due_date.date() }}</td>
+                        <td class="text-nowrap">{{ row.start_date.date() }}</td>
+                        <td class="text-nowrap">{{ row.end_date.date() }}</td>
+                        <td class="text-nowrap">{{ row.due_date.date() }}</td>
                         <td>{{ row.next_step }}</td>
                     </tr>
                 {% endfor %}
