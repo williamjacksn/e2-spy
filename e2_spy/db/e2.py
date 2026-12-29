@@ -155,37 +155,36 @@ class E2Database:
         return [row.get("work_center") for row in self.q(sql)]
 
     def get_loading_summary(
-        self, departments: list[str], work_centers: list[str]
+        self, work_centers: list[str], status_options: list[str]
     ) -> list:
         sql = """
             select
-                sd.department_name, sd.job_number, sd.work_center, sd.priority,
+                sd.step_status, sd.job_number, sd.work_center, sd.priority,
                 sd.part_number, sd.part_description,
                 sd.quantity_to_make, sd.quantity_open,
                 sd.scheduled_start_date start_date,
-                sd.scheduled_end_date end_date, sd.due_date,
+                sd.scheduled_end_date end_date, sd.due_date, sd.hours_scheduled,
                 coalesce(ns.work_center, ns.vendor_code, 'LAST STEP') next_step
             from (
                 select
-                    department_name, due_date, item_number, job_number,
+                    due_date, hours_scheduled, item_number, job_number,
                     part_description, part_number, priority, quantity_open,
                     quantity_to_make, schedule_job_id, scheduled_end_date,
-                    scheduled_start_date, step_number, work_center,
+                    scheduled_start_date, step_number, step_status, work_center,
                     row_number() over (partition by job_number order by item_number) z
                 from schedule_detail
                 where schedule_header_id = 50
-                and department_name in %s
                 and work_center in %s
-                and scheduled_start_date < %s
-                and step_status in ('current', 'pending')) sd
+                and step_status in %s
+                and scheduled_start_date < dateadd(day, 1, getdate())
+            ) sd
             left join schedule_detail ns
                 on ns.schedule_job_id = sd.schedule_job_id
                 and ns.item_number = sd.item_number + 1
             where z = 1
             order by priority
         """
-        today = dt.datetime.now(dt.UTC).astimezone().date()
-        params = (departments, work_centers, today + dt.timedelta(days=1))
+        params = (work_centers, status_options)
         return self.q(sql, params)
 
     def gl_accounts_list(self) -> list:

@@ -18,19 +18,17 @@
                     <div class="dropdown">
                         <button class="btn btn-outline-primary dropdown-toggle" data-bs-auto-close="outside"
                                 data-bs-toggle="dropdown" type="button">
-                            Departments
+                            Status
                         </button>
                         <div class="dropdown-menu p-2">
-                            <div class="mb-3">
-                                {% for dept in g.departments %}
-                                <div class="form-check">
-                                    <input class="form-check-input" id="check-{{ dept | lower }}" name="department"
-                                           type="checkbox" value="{{ dept }}"
-                                           {{ 'checked' if dept in g.selected_departments }}>
-                                    <label class="form-check-label" for="check-{{ dept | lower }}">{{ dept }}</label>
-                                </div>
-                                {% endfor %}
+                            {% for s in g.status_options %}
+                            <div class="form-check">
+                                <input class="form-check-input" id="check-{{ s | lower }}" name="status"
+                                        type="checkbox" value="{{ s }}"
+                                        {{ 'checked' if s in g.selected_status_options }}>
+                                <label class="form-check-label" for="check-{{ s | lower }}">{{ s }}</label>
                             </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -38,19 +36,17 @@
                     <div class="dropdown">
                         <button class="btn btn-outline-primary dropdown-toggle" data-bs-auto-close="outside"
                                 data-bs-toggle="dropdown" type="button">
-                            Work Centers
+                            Work Center
                         </button>
-                        <div class="dropdown-menu p-2">
-                            <div class="mb-3">
-                                {% for wc in g.work_centers %}
-                                <div class="form-check">
-                                    <input class="form-check-input" id="check-{{ wc | lower }}" name="work-center"
-                                           type="checkbox" value="{{ wc }}"
-                                           {{ 'checked' if wc in g.selected_work_centers or g.all_work_centers }}>
-                                    <label class="form-check-label" for="check-{{ wc | lower }}">{{ wc }}</label>
-                                </div>
-                                {% endfor %}
+                        <div class="dropdown-menu overflow-x-hidden overflow-y-auto p-2" style="max-height: 75vh;">
+                            {% for wc in g.work_centers %}
+                            <div class="form-check">
+                                <input class="form-check-input" id="check-{{ wc | lower }}" name="work-center"
+                                        type="checkbox" value="{{ wc }}"
+                                        {{ 'checked' if wc in g.selected_work_centers or g.all_work_centers }}>
+                                <label class="form-check-label" for="check-{{ wc | lower }}">{{ wc }}</label>
                             </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -76,7 +72,7 @@
             <table class="table table-striped">
                 <thead class="bg-dark position-sticky text-light top-0">
                     <tr>
-                        <th class="bg-dark position-sticky text-light top-0">Department</th>
+                        <th class="bg-dark position-sticky text-light top-0">Status</th>
                         <th class="bg-dark position-sticky text-light top-0">Job Number</th>
                         <th class="bg-dark position-sticky text-light top-0">Work Center</th>
                         <th class="bg-dark position-sticky text-light top-0">Priority</th>
@@ -87,13 +83,14 @@
                         <th class="bg-dark position-sticky text-light top-0">Start Date</th>
                         <th class="bg-dark position-sticky text-light top-0">End Date</th>
                         <th class="bg-dark position-sticky text-light top-0">Due Date</th>
+                        <th class="bg-dark position-sticky text-light top-0">Estimated Hours</th>
                         <th class="bg-dark position-sticky text-light top-0">Next Step</th>
                     </tr>
                 </thead>
                 <tbody>
                 {% for row in g.rows %}
                     <tr>
-                        <td>{{ row.department_name }}</td>
+                        <td>{{ row.step_status }}</td>
                         <td>{{ row.job_number }}</td>
                         <td>{{ row.work_center }}</td>
                         <td>{{ row.priority }}</td>
@@ -104,6 +101,7 @@
                         <td class="text-nowrap">{{ row.start_date.date() }}</td>
                         <td class="text-nowrap">{{ row.end_date.date() }}</td>
                         <td class="text-nowrap">{{ row.due_date.date() }}</td>
+                        <td title="{{ row.hours_scheduled }}">{{ row.hours_scheduled | round(2) }}</td>
                         <td>{{ row.next_step }}</td>
                     </tr>
                 {% endfor %}

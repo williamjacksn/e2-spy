@@ -563,16 +563,16 @@ def job_performance_xlsx() -> werkzeug.Response:
 def loading_summary() -> str:
     """Render the Loading Summary report"""
     e2db = get_e2_database(flask.g.db)
-    flask.g.departments = e2db.get_departments_list()
+    flask.g.status_options = ("Current", "Future", "Pending")
+    flask.g.selected_status_options = flask.request.values.getlist("status")
+    if not flask.g.selected_status_options:
+        flask.g.selected_status_options = ["Pending"]
     flask.g.work_centers = e2db.get_work_centers_list()
-    flask.g.selected_departments = flask.request.values.getlist("department")
-    if not flask.g.selected_departments:
-        flask.g.selected_departments = flask.g.departments
     flask.g.selected_work_centers = flask.request.values.getlist("work-center")
     if not flask.g.selected_work_centers:
-        flask.g.selected_work_centers = flask.g.work_centers
+        flask.g.selected_work_centers = ["ASSEMBLY"]
     flask.g.rows = e2db.get_loading_summary(
-        flask.g.selected_departments, flask.g.selected_work_centers
+        flask.g.selected_work_centers, flask.g.selected_status_options
     )
     return flask.render_template("loading-summary.html")
 
@@ -581,15 +581,15 @@ def loading_summary() -> str:
 def loading_summary_xlsx() -> werkzeug.Response:
     """Generate the Loading Summary report as an Excel file"""
     e2db = get_e2_database(flask.g.db)
-    selected_departments = flask.request.values.getlist("department")
-    if not selected_departments:
-        selected_departments = e2db.get_departments_list()
+    selected_status_options = flask.request.values.getlist("status")
+    if not selected_status_options:
+        selected_status_options = ["Pending"]
     selected_work_centers = flask.request.values.getlist("work-center")
     if not selected_work_centers:
         selected_work_centers = e2db.get_work_centers_list()
-    rows = e2db.get_loading_summary(selected_departments, selected_work_centers)
+    rows = e2db.get_loading_summary(selected_work_centers, selected_status_options)
     col_names = [
-        "department_name",
+        "step_status",
         "job_number",
         "work_center",
         "priority",
@@ -600,10 +600,11 @@ def loading_summary_xlsx() -> werkzeug.Response:
         "start_date",
         "end_date",
         "due_date",
+        "hours_scheduled",
         "next_step",
     ]
     headers = [
-        "Department",
+        "Status",
         "Job Number",
         "Work Center",
         "Priority",
@@ -614,6 +615,7 @@ def loading_summary_xlsx() -> werkzeug.Response:
         "Start Date",
         "End Date",
         "Due Date",
+        "Estimated Hours",
         "Next Step",
     ]
     return _make_xlsx(
